@@ -10,3 +10,4 @@ bun.lockb
 .mcp.json
 .claude
 .vercelignore
+tools
