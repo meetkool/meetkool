@@ -1,0 +1,4 @@
+# agent config, not part of the website
+.mcp.json
+.claude
+tools
