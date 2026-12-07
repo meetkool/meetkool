@@ -180,6 +180,10 @@ a { color: inherit }
 .btn.hot { background: var(--hot) }
 [data-no] { transition: left .18s ease-out, top .18s ease-out }
 
+/* embedded apps (sheets) */
+.app-wrap { height: 100%; display: flex; flex-direction: column; background: #111111 }
+.app-frame { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: #111111 }
+
 /* terminal */
 .term { min-height: 100%; display: flex; flex-direction: column; padding: 10px 12px 16px; background: var(--term); color: var(--paper); font-family: var(--f-mono); font-size: 13px; line-height: 1.5; cursor: text }
 .term-sugg { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: auto -12px -16px; padding: 10px 12px 12px; background: var(--term); border-top: 1px dashed #2c2f5e; cursor: default }
@@ -485,6 +489,7 @@ const ICON = {
   term: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="28" fill="#0a0b1c" stroke="#f1f0fa" stroke-width="2"/><path d="M3 6h34v5H3z" fill="#f1f0fa"/><path d="M9 17l5 4-5 4" stroke="#55ff55" stroke-width="2.5" fill="none"/><path d="M17 27h10" stroke="#f1f0fa" stroke-width="2.5"/></svg>',
   trash: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 10h26" stroke="#f1f0fa" stroke-width="2.5"/><path d="M16 10V6h8v4" fill="none" stroke="#f1f0fa" stroke-width="2"/><path d="M10 10l2 26h16l2-26z" fill="#9a9cc8" stroke="#151532" stroke-width="2"/><path d="M16 16v14M20 16v14M24 16v14" stroke="#151532" stroke-width="1.8"/></svg>',
   exe: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l17 31H3z" fill="#ff00a2" stroke="#151532" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 15v10" stroke="#151532" stroke-width="3.4" stroke-linecap="square"/><path d="M20 29v2.6" stroke="#151532" stroke-width="3.4" stroke-linecap="square"/></svg>',
+  sheet: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="4" width="28" height="32" rx="2" fill="#f1f0fa" stroke="#151532" stroke-width="2"/><path d="M7 5h26v7H7z" fill="#e14b32"/><path d="M6 12h28M6 20h28M6 28h28M15 12v24" stroke="#151532" stroke-width="1.6"/><path d="M19 23.5l3 3 6.5-7" stroke="#1a9c3c" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   rocket: '<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(35 20 20)"><path d="M20 2c8 7 9 17 7 27H13c-2-10-1-20 7-27z" fill="#f1f0fa" stroke="#151532" stroke-width="2"/><circle cx="20" cy="15" r="3.6" fill="#149dcc" stroke="#151532" stroke-width="1.8"/><path d="M13 22l-5 10 5-2zM27 22l5 10-5-2z" fill="#ff00a2" stroke="#151532" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 30q4 9 8 0z" fill="#ffb000"/></g></svg>'
 };
 
@@ -578,6 +583,12 @@ const APPS = {
       <h1>Books to read</h1>
       <ul class="books">${BOOKS.map(([done, t, a, u]) => `<li><span>[${done ? 'x' : ' '}]</span><span>${ext(u, esc(t))} <em>by ${esc(a)}</em></span></li>`).join('')}</ul>
     </article>` },
+
+  sheets: { title: 'sde-sheet — 27 days of DSA', icon: 'sheet', w: 1040, h: 660, render: () => `
+    <div class="app-wrap">
+      <div class="ex-bar"><span class="ex-path">/sheets · Striver's SDE Sheet, synced to Google Sheets</span><a href="sheets/index.html" target="_blank" rel="noopener">open full page ↗</a></div>
+      <iframe class="app-frame" src="sheets/index.html" title="Striver's SDE Sheet, 27 days DSA checklist" loading="lazy"></iframe>
+    </div>` },
 
   trash: { title: 'Trash', icon: 'trash', w: 460, h: 340, render: () => `
     <ul class="trash">
@@ -752,6 +763,7 @@ const DESKTOP = [
   ['services.cfg', 'cfg', () => openApp('services')],
   ['contact.sh', 'sh', () => openApp('contact')],
   ['books.md', 'md', () => openApp('books')],
+  ['sde-sheet', 'sheet', () => openApp('sheets')],
   ['terminal', 'term', () => openApp('terminal')],
   ['launch.sh', 'rocket', () => launch()],
   ['Trash', 'trash', () => openApp('trash')],
@@ -772,6 +784,7 @@ const START = [
   ['Services', 'cfg', () => openApp('services')],
   ['Contact', 'sh', () => openApp('contact')],
   ['Reading list', 'md', () => openApp('books')],
+  ['DSA sheet (27 days)', 'sheet', () => openApp('sheets')],
   ['Terminal', 'term', () => openApp('terminal')],
   null,
   ['Launch to space', 'rocket', () => launch()],
@@ -843,10 +856,10 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(pai
 
 /* ---------- terminal ---------- */
 let T = null;
-const FILES = ['about.txt', 'Meet_Bhanushali_Resume.pdf', 'books.md', 'contact.sh', 'DO_NOT_CLICK.exe', 'launch.sh', 'projects/', 'resume.log', 'services.cfg'];
-const OPENABLE = { about: 'about', 'about.txt': 'about', resume: 'resume', 'resume.log': 'resume', projects: 'projects', 'projects/': 'projects', services: 'services', 'services.cfg': 'services', contact: 'contact', 'contact.sh': 'contact', books: 'books', 'books.md': 'books', trash: 'trash', terminal: 'terminal' };
-const SUGGEST = ['about', 'resume', 'projects', 'services', 'contact', 'books', 'help', 'tor', 'launch', 'chaos', 'sudo hire-meet', 'rm -rf /'];
-const CMDS = ['help', 'ratings', 'whoami', 'neofetch', 'ls', 'cat', 'open', 'about', 'projects', 'resume', 'services', 'contact', 'books', 'trash', 'tor', 'sl', 'launch', 'chaos', 'sudo', 'rm', 'reboot', 'clear', 'date', 'echo', 'history', 'exit', 'hire-meet'];
+const FILES = ['about.txt', 'Meet_Bhanushali_Resume.pdf', 'books.md', 'contact.sh', 'DO_NOT_CLICK.exe', 'launch.sh', 'projects/', 'resume.log', 'services.cfg', 'sheets/'];
+const OPENABLE = { about: 'about', 'about.txt': 'about', resume: 'resume', 'resume.log': 'resume', projects: 'projects', 'projects/': 'projects', services: 'services', 'services.cfg': 'services', contact: 'contact', 'contact.sh': 'contact', books: 'books', 'books.md': 'books', trash: 'trash', sheets: 'sheets', sheet: 'sheets', 'sheets/': 'sheets', terminal: 'terminal' };
+const SUGGEST = ['about', 'resume', 'projects', 'services', 'contact', 'books', 'sheets', 'help', 'tor', 'launch', 'chaos', 'sudo hire-meet', 'rm -rf /'];
+const CMDS = ['help', 'ratings', 'whoami', 'neofetch', 'ls', 'cat', 'open', 'about', 'projects', 'resume', 'services', 'contact', 'books', 'sheets', 'trash', 'tor', 'sl', 'launch', 'chaos', 'sudo', 'rm', 'reboot', 'clear', 'date', 'echo', 'history', 'exit', 'hire-meet'];
 
 function mountTerminal(el) {
   const out = $('.term-out', el), input = $('#term-input', el), form = $('form', el), body = $('.win-body', el);
@@ -912,7 +925,7 @@ async function exec(cmd, print, out) {
     case 'help':
       print(`<div class="help">${[
         ['whoami', 'who is this'], ['neofetch', 'system info, but it\'s me'], ['ls', 'list files'], ['cat &lt;file&gt;', 'print a file (try books.md)'],
-        ['about · resume · projects', 'open that window'], ['services · contact · books', 'open that window too'],
+        ['about · resume · projects', 'open that window'], ['services · contact · books · sheets', 'open that window too'],
         ['ls projects', 'list projects with links'], ['ratings', 'Codeforces, CodeChef and other wins'], ['open &lt;app&gt;', 'about, resume, projects, services, contact, books, trash'],
         ['tor', 'build an onion circuit'], ['sl', 'you meant ls'], ['launch', 'go to space (life goal #1)'], ['chaos', 'you were warned'],
         ['sudo hire-meet', 'the correct answer'], ['rm -rf /', 'please don\'t'], ['reboot', 'boot again'], ['clear', 'clear the screen']
@@ -974,6 +987,7 @@ async function exec(cmd, print, out) {
       break;
     case 'contact': openApp('contact'); print('opening contact.sh…', 't-d'); break;
     case 'books': openApp('books'); print('opening books.md…', 't-d'); break;
+    case 'sheets': case 'sheet': case 'sde': openApp('sheets'); print('opening the 27-day SDE sheet… (ticks sync to Google Sheets)', 't-d'); break;
     case 'tor': {
       const steps = ['Bootstrapped 5% (conn): Connecting to a relay', 'Bootstrapped 45% (requesting_descriptors): Asking for relay descriptors', 'Bootstrapped 90% (ap_handshake_done): Handshake finished with a relay', 'Bootstrapped 100% (done): Done'];
       for (const s of steps) { print(`<span class="t-d">[notice]</span> ${s}`); await wait(reduced ? 0 : 380); }
