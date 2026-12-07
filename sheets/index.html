@@ -4141,7 +4141,11 @@
     document.getElementById('sync-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const url = syncUrl.value.trim();
-      const key = syncKey.value.trim();
+      // accept the whole log line too ("Your sync key (...): <32 hex chars>")
+      const pasted = syncKey.value.trim();
+      const found = pasted.match(/[0-9a-f]{32}/i);
+      const key = found ? found[0] : pasted;
+      syncKey.value = key;
       let parsed;
       try { parsed = new URL(url); } catch (err) { parsed = null; }
       if (!parsed || parsed.protocol !== 'https:' || parsed.hostname !== 'script.google.com' || !/\/exec$/.test(parsed.pathname)) {
@@ -4168,7 +4172,9 @@
       } catch (err) {
         Sync.cfg = previous;
         syncStatus.textContent = err.message === 'unauthorized'
-          ? 'The sync key is wrong. Run setup() again in Apps Script and copy the key from the log.'
+          ? (key.length === 32
+            ? 'The script rejected this key. In Apps Script, choose setup in the function menu, press Run, and copy the 32-character key from the Execution log (running it again shows the same key).'
+            : `That key is ${key.length} characters; the sync key is exactly 32 letters and numbers. In Apps Script, run setup and copy the key from the Execution log (not the Deployment ID).`)
           : `Couldn't reach the web app (${err.message}). Check the URL and that "Who has access" is "Anyone".`;
       }
     });
